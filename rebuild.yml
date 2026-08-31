@@ -1,0 +1,81 @@
+name: Rebuild STATGOAT
+
+on:
+  schedule:
+    # cada lunes a las 04:00 UTC (06:00 en Barcelona en verano, 05:00 en invierno)
+    - cron: '0 4 * * 1'
+  workflow_dispatch:        # botón para lanzarlo a mano cuando quieras
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'web/**'
+      - 'data/champions.csv'
+      - 'data/playoff_ppg_career.csv'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Descargar fuentes
+        run: python scripts/fetch_sources.py
+
+      - name: Calcular z-scores por temporada
+        run: python scripts/statgoat_pipeline.py
+
+      - name: Componer el índice
+        run: python scripts/statgoat_compose.py
+
+      - name: Exportar datos de la web
+        run: python scripts/export_web.py
+
+      - name: Ensamblar el sitio
+        run: python scripts/build_site.py
+
+      - name: Verificar antes de publicar
+        run: python scripts/verify_build.py
+
+      - name: Publicar si algo ha cambiado
+        run: |
+          git config user.name  "statgoat-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/ data/build_info.json
+          if git diff --staged --quiet; then
+            echo "Sin cambios en los datos esta semana."
+          else
+            git commit -m "rebuild automático · $(date -u +'%Y-%m-%d')"
+            git push
+            echo "Publicado."
+          fi
+
+      - name: Guardar el build como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statgoat-build
+          path: |
+            public/index.html
+            build/statgoat_full.csv
+            data/build_info.json
+          retention-days: 30
