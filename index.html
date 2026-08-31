@@ -101,6 +101,20 @@ dt{font-family:Archivo;font-size:10.5px;font-weight:600;letter-spacing:.05em;col
 dd{margin:0;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--ink-soft);margin-top:12px;max-width:60ch}
 
+#glosario{margin-top:46px;border-top:3px solid var(--ink);padding-top:20px}
+#glosario h2{font-weight:800;font-size:26px;letter-spacing:-.01em;margin:0 0 4px}
+#glosario .lead{max-width:64ch;color:var(--ink-soft);font-size:15px;margin:0 0 22px}
+#glosario h3{font-size:12px;font-weight:600;letter-spacing:.08em;margin:26px 0 10px;
+  padding-bottom:6px;border-bottom:1px solid var(--grain)}
+.gl{display:grid;grid-template-columns:190px 1fr;gap:0}
+@media(max-width:700px){.gl{grid-template-columns:1fr}}
+.gl>dt{font-family:Archivo;font-weight:600;font-size:13px;padding:10px 14px 10px 0;
+  border-top:1px solid var(--maple-deep);display:flex;align-items:flex-start;gap:7px;line-height:1.35}
+.gl>dd{margin:0;padding:10px 0;border-top:1px solid var(--maple-deep);font-size:14.5px;max-width:72ch}
+@media(max-width:700px){.gl>dd{border-top:0;padding-top:0}}
+.gl dd em{font-style:normal;font-family:Archivo;font-size:11.5px;font-weight:600;
+  letter-spacing:.04em;color:var(--ink-soft);display:block;margin-top:3px}
+.gl dd code{font-family:Archivo;font-size:13px;background:var(--maple-deep);padding:1px 5px}
 footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--grain);
   font-size:13.5px;color:var(--ink-soft);max-width:70ch}
 footer b{color:var(--ink);font-weight:500}
@@ -134,6 +148,115 @@ footer b{color:var(--ink);font-weight:500}
   </tr></thead>
   <tbody id="tb"></tbody>
 </table>
+
+
+<section id="glosario">
+  <h2>Qué es exactamente cada cosa</h2>
+  <p class="lead">Los colores son los mismos en los cuadraditos de los pesos y en la barra de cada jugador, así que la barra se lee directamente como el reparto de su puntuación.</p>
+
+  <h3>LOS SIETE BLOQUES</h3>
+  <dl class="gl">
+    <dt><span class="dot" style="background:var(--w-prod)"></span>Producción</dt>
+    <dd>Puntos, rebotes, asistencias, robos y tapones <b>por partido</b>. Dentro del bloque pesan 40% los puntos, 20% los rebotes, 20% las asistencias, 10% los robos y 10% los tapones. Todo convertido a z-score de su propia temporada, nunca en bruto.<em>15% del total</em></dd>
+
+    <dt><span class="dot" style="background:var(--w-efic)"></span>Eficiencia</dt>
+    <dd>Lo bien que rentabiliza cada posesión: True Shooting relativo a su liga (70%) y control de pérdidas (30%). Un jugador que anota mucho tirando mal puntúa alto en Producción y bajo aquí.<em>7% del total</em></dd>
+
+    <dt><span class="dot" style="background:var(--w-imp)"></span>Impacto</dt>
+    <dd>Las tres métricas resumen de valor global: PER (30%), Win Shares por 48 minutos (35%) y Box Plus/Minus (35%). Antes de 1974 no existe BPM, así que en esos jugadores el bloque se calcula solo con las otras dos y se renormaliza.<em>20% del total</em></dd>
+
+    <dt><span class="dot" style="background:var(--w-def)"></span>Defensa</dt>
+    <dd>DBPM (40%), Defensive Win Shares por 48 (30%), y porcentajes de robo, tapón y rebote defensivo (10% cada uno). A eso se le suma el reconocimiento defensivo: equipos All-Defensivo y votos al Defensor del Año, que pesan un cuarto del bloque.<em>13% del total</em></dd>
+
+    <dt><span class="dot" style="background:var(--w-po)"></span>Playoffs</dt>
+    <dd>Anotación de playoffs de carrera ajustada al nivel de anotación de su época (55%), diferencia contra su propia temporada regular (20%) y RAPTOR de postemporada donde existe (25%). <b>No incluye rebotes, asistencias ni defensa de playoffs</b>: no hay fuente abierta y masiva de eso, y es el punto ciego más grande del índice.<em>20% del total</em></dd>
+
+    <dt><span class="dot" style="background:var(--w-tit)"></span>Títulos</dt>
+    <dd>Anillos (70%) y Finals MVP (30%). Cada anillo se pondera por el rol real del jugador esa temporada, no por estar en la plantilla.<em>15% del total</em></dd>
+
+    <dt><span class="dot" style="background:var(--w-pre)"></span>Premios</dt>
+    <dd>Votos acumulados al MVP (45%), equipos All-NBA valorados por nivel (35%) y convocatorias al All-Star (20%). Se cuentan los votos, no solo los trofeos: quedar segundo en la votación cinco veces también vale.<em>10% del total</em></dd>
+  </dl>
+
+  <h3>LAS MÉTRICAS QUE HAY DENTRO</h3>
+  <dl class="gl">
+    <dt>z-score</dt>
+    <dd>Cuántas desviaciones típicas por encima o por debajo está el jugador respecto a la media de los jugadores cualificados <b>de esa misma temporada</b>. 0 es un jugador medio de su año; +2 significa mejor que el 97,7% de sus contemporáneos. Es el mecanismo que permite comparar 1962 con 2026. Se recorta a ±4 para que un valor extremo no arrastre el resultado.</dd>
+
+    <dt>PER</dt>
+    <dd>Player Efficiency Rating. Resume toda la producción de caja por minuto en un solo número, ajustado al ritmo de juego y calibrado para que la media de la liga sea siempre exactamente 15. No ve defensa más allá de robos y tapones.</dd>
+
+    <dt>TS%</dt>
+    <dd>True Shooting. Porcentaje de acierto que pone triples, dobles y tiros libres en la misma escala. Se calcula como <code>PTS / (2 × (TCI + 0,44 × TLI))</code>. Es el mejor indicador único de eficiencia anotadora.</dd>
+
+    <dt>WS y WS/48</dt>
+    <dd>Win Shares. Reparte las victorias reales del equipo entre sus jugadores según su producción ofensiva y defensiva. WS/48 lo convierte en ritmo por 48 minutos, de forma que no premie solo a quien juega más. La media de la liga ronda 0,100.</dd>
+
+    <dt>OWS y DWS</dt>
+    <dd>La parte ofensiva y la defensiva de las Win Shares. En este índice se usa DWS por 48 minutos como uno de los pilares del bloque defensivo.</dd>
+
+    <dt>BPM</dt>
+    <dd>Box Plus/Minus. Puntos que el jugador aporta por cada 100 posesiones por encima de un jugador medio de la liga, estimado desde el box score y corregido por el rendimiento real del equipo. 0 es un jugador medio; +5 es nivel All-NBA; +10 es una temporada histórica. <b>Solo existe desde 1974.</b></dd>
+
+    <dt>OBPM y DBPM</dt>
+    <dd>La descomposición ofensiva y defensiva del BPM. DBPM es el componente defensivo con más peso del bloque de Defensa.</dd>
+
+    <dt>VORP</dt>
+    <dd>Value Over Replacement Player. El BPM traducido a valor acumulado sobre un jugador de reemplazo (fijado en −2,0) y prorrateado a una temporada de 82 partidos.</dd>
+
+    <dt>USG%</dt>
+    <dd>Porcentaje de las jugadas de su equipo que termina el jugador (tiro, falta recibida o pérdida) mientras está en pista. Mide cuánto ataque le pasa por las manos, no lo bien que lo resuelve.</dd>
+
+    <dt>TOV%</dt>
+    <dd>Pérdidas por cada 100 jugadas usadas. Entra en el índice con signo negativo: menos es mejor.</dd>
+
+    <dt>STL% y BLK%</dt>
+    <dd>Porcentaje de posesiones rivales que el jugador termina robando, y porcentaje de tiros de dos del rival que tapona, siempre mientras está en pista. Al ser porcentajes, no premian a quien juega más minutos.</dd>
+
+    <dt>DRB%</dt>
+    <dd>Porcentaje de los rebotes defensivos disponibles que captura mientras está en pista.</dd>
+
+    <dt>RAPTOR</dt>
+    <dd>Métrica de impacto de FiveThirtyEight que combina box score con datos de más/menos por quinteto. Aquí solo se usa su versión de postemporada: victorias sobre reemplazo en playoffs por temporada disputada. Existe entre 1977 y 2022.</dd>
+  </dl>
+
+  <h3>LO QUE CALCULA ESTE ÍNDICE Y NO VIENE DE NINGUNA FUENTE</h3>
+  <dl class="gl">
+    <dt>Puntuación STATGOAT</dt>
+    <dd>Suma de los siete bloques multiplicados por sus pesos, reescalada de 0 a 97 dentro de este grupo, más el bonus por totales. El primero marca 100. La escala es relativa: dice quién está por delante y por cuánto, no un valor absoluto.</dd>
+
+    <dt>Crédito de anillo</dt>
+    <dd>Un anillo no vale igual para todos. El crédito es proporcional a los minutos por partido de ese jugador esa temporada, con tope en 30 minutos, y lleva un recargo de 1,6× si fue el jugador con más Win Shares de la plantilla campeona. Sin esto, un suplente con seis anillos superaría a Jerry West.</dd>
+
+    <dt>Bonus por totales</dt>
+    <dd>Hasta 3 puntos extra, fuera de la ponderación, para quien esté por encima del percentil 95 de la historia en puntos, rebotes, asistencias, robos o tapones de carrera. Solo se activa con valores realmente atípicos: es la única vía por la que los acumulados entran en el índice.</dd>
+
+    <dt>Carrera</dt>
+    <dd>Cada bloque se resume como <code>40% media de las 3 mejores temporadas + 40% media de las 7 mejores + 20% acumulado</code>. Prioriza el rendimiento por partido: nadie sube por acumular temporadas mediocres, y solo cuentan las temporadas con 1.000+ minutos.</dd>
+
+    <dt>Compresión de colas</dt>
+    <dd>Por encima de 2 desviaciones típicas los bloques se comprimen logarítmicamente. Sin esto, los 11 anillos de Russell y los 6 Finals MVP de Jordan generaban valores de +11 y el bloque de Títulos se comía el peso nominal de los otros seis.</dd>
+
+    <dt>Datos parciales</dt>
+    <dd>Marca a los jugadores cuya época no registraba parte de las métricas del modelo. Se les puntúa solo con lo disponible, renormalizando los pesos presentes, así que no se les castiga con ceros, pero sus bloques descansan sobre menos indicadores.</dd>
+
+    <dt>Estimado en playoffs</dt>
+    <dd>Los jugadores fuera del top 250 anotador de playoffs no tienen dato publicado. Se les estima con su anotación de temporada regular, que es el mejor predictor disponible. Imputarles el mínimo hundiría injustamente a especialistas defensivos.</dd>
+  </dl>
+
+  <h3>FECHAS EN LAS QUE CADA DATO EMPIEZA A EXISTIR</h3>
+  <dl class="gl">
+    <dt>1946-47</dt><dd>Puntos, rebotes, asistencias, tiros de campo y libres. Es todo lo que hay de las primeras cinco temporadas.</dd>
+    <dt>1951-52</dt><dd>Minutos jugados. A partir de aquí existen PER y Win Shares por 48.</dd>
+    <dt>1967-68</dt><dd>Pérdidas de balón y porcentaje de uso (primero en la ABA).</dd>
+    <dt>1971-72</dt><dd>Tapones.</dd>
+    <dt>1972-73</dt><dd>Robos.</dd>
+    <dt>1973-74</dt><dd>BPM y VORP, que necesitan la serie completa de pérdidas, robos y tapones.</dd>
+    <dt>1979-80</dt><dd>Línea de tres puntos.</dd>
+    <dt>1996-97</dt><dd>Datos de más/menos con el jugador dentro y fuera de la pista.</dd>
+    <dt>2013-14</dt><dd>Seguimiento óptico de jugadores y balón.</dd>
+  </dl>
+</section>
 
 <footer>
   <p><b>Fuentes.</b> Volcado público de Basketball-Reference 1947–2026 (temporada regular completa: box score, avanzadas, premios, All-NBA, All-Defensivo, All-Star). RAPTOR histórico de FiveThirtyEight 1977–2022. Anotación de playoffs de carrera del leaderboard de Basketball-Reference. Campeones y Finals MVP verificados hasta 2026.</p>
@@ -242,15 +365,17 @@ function detail(p,r,tot){
   const a=p.ac, t=p.tot;
   return `<tr class="det"><td colspan="4"><div class="det-in">
     <div>
-      <div class="chead">FUERZA POR BLOQUE<span>en desviaciones típicas</span></div>
+      <div class="chead">FUERZA POR BLOQUE<span>desviaciones típicas sobre la media</span></div>
       ${bl}
-      <p class="note">La barra mide su distancia respecto a la media del grupo de 1.137 candidatos, no respecto a toda la liga.</p>
+      <p class="note">Distancia respecto a la media de los 1.137 candidatos, no de toda la liga. 0 = candidato medio · +2 = mejor que el 97,7% de ellos. Qué contiene cada bloque, en el glosario del final.</p>
     </div>
     <div>
       <div class="chead">CARRERA</div>
       <dl>
         <dt>PARTIDOS</dt><dd>${mil(p.g)}</dd>
         <dt>PTS/PART.</dt><dd>${fmt(p.rs)} en liga regular${p.po!=null?` · ${fmt(p.po)} en playoffs`:''}</dd>
+        <dt>ALL-NBA</dt><dd>${a.anba} pts de ponderación (1er equipo = 5 · 2º = 3 · 3º = 1,5)</dd>
+        <dt>ALL-DEF.</dt><dd>${a.adef} pts de ponderación (1er equipo = 3 · 2º = 1,5)</dd>
         ${p.po!=null?`<dt>DIFERENCIA</dt><dd>${p.po-p.rs>=0?'+':''}${fmt(p.po-p.rs)} en playoffs</dd>`:
           `<dt>PLAYOFFS</dt><dd>fuera del top 250 anotador; estimado</dd>`}
         <dt>TOTALES</dt><dd>${mil(t.pts)} pts · ${mil(t.trb)} reb · ${mil(t.ast)} as${t.stl?` · ${mil(t.stl)} rob · ${mil(t.blk)} tap`:''}</dd>
